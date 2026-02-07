@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Judge Me By My Name — What Does Your Name Say About You?</title>
+    <meta name="description" content="Enter your name and get hilariously judged by AI and statistics. Find out your predicted age, gender, nationality, and a brutally funny personality roast.">
+    <meta property="og:title" content="Judge Me By My Name">
+    <meta property="og:description" content="Enter your name. Get judged. Share the chaos.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://i.imgur.com/placeholder.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Judge Me By My Name">
+    <meta name="twitter:description" content="Enter your name. Get judged. Share the chaos.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0a0a;
+            --surface: rgba(255,255,255,0.04);
+            --glass: rgba(255,255,255,0.06);
+            --glass-border: rgba(255,255,255,0.08);
+            --glass-hover: rgba(255,255,255,0.10);
+            --text: #f0f0f0;
+            --text-dim: #888;
+            --text-muted: #555;
+            --accent: #ffffff;
+            --glow: rgba(255,255,255,0.15);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== BACKGROUND TEXTURE & GRADIENT ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(255,255,255,0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.3;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 24px 16px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            padding: 48px 0 12px;
+            animation: fadeSlideDown 0.8s ease both;
+        }
+
+        .header .emoji-top {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-size: clamp(1.8rem, 6vw, 2.6rem);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff 0%, #999 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            max-width: 360px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* ===== INPUT SECTION ===== */
+        .input-section {
+            width: 100%;
+            margin-top: 32px;
+            animation: fadeSlideUp 0.8s ease 0.2s both;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 18px 24px;
+            padding-right: 140px;
+            font-size: 1.05rem;
+            font-family: inherit;
+            font-weight: 500;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            color: var(--text);
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .input-wrapper input:focus {
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 0 0 4px rgba(255,255,255,0.04), 0 8px 32px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .judge-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 12px 24px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            font-weight: 700;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: -0.3px;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .judge-btn:hover {
+            background: #e0e0e0;
+            box-shadow: 0 0 24px rgba(255,255,255,0.2);
+            transform: translateY(-50%) scale(1.03);
+        }
+
+        .judge-btn:active {
+            transform: translateY(-50%) scale(0.97);
+        }
+
+        .judge-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: translateY(-50%);
+        }
+
+        .judge-btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.15);
+            transform: scale(0);
+            animation: ripple 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        /* ===== LOADING ===== */
+        .loader {
+            display: none;
+            width: 100%;
+            margin-top: 32px;
+        }
+
+        .loader.active { display: block; }
+
+        .skeleton-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            animation: fadeSlideUp 0.4s ease both;
+        }
+
+        .skeleton-line {
+            height: 14px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+            margin-bottom: 16px;
+        }
+
+        .skeleton-line:nth-child(1) { width: 45%; height: 20px; }
+        .skeleton-line:nth-child(2) { width: 80%; }
+        .skeleton-line:nth-child(3) { width: 65%; }
+        .skeleton-line:nth-child(4) { width: 90%; }
+        .skeleton-line:nth-child(5) { width: 50%; }
+        .skeleton-line:nth-child(6) { width: 72%; margin-bottom: 0; }
+
+        /* ===== RESULT CARD ===== */
+        .result-section {
+            display: none;
+            width: 100%;
+            margin-top: 32px;
+        }
+
+        .result-section.active { display: block; }
+
+        .result-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .card-header .verdict-emoji {
+            font-size: 52px;
+            display: block;
+            margin-bottom: 12px;
+            animation: emojiBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+        }
+
+        .card-header .name-display {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .card-header .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: fadeSlideUp 0.5s ease both;
+        }
+
+        .stat-item:nth-child(1) { animation-delay: 0.1s; }
+        .stat-item:nth-child(2) { animation-delay: 0.15s; }
+        .stat-item:nth-child(3) { animation-delay: 0.2s; }
+        .stat-item:nth-child(4) { animation-delay: 0.25s; }
+
+        .stat-item:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-item .stat-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-item .stat-sub {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        /* Nationalities */
+        .nationalities {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            animation: fadeSlideUp 0.5s ease 0.3s both;
+        }
+
+        .nation-chip {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nation-chip:hover {
+            background: rgba(255,255,255,0.06);
+            transform: translateY(-2px);
+        }
+
+        .nation-chip .flag { font-size: 1.4rem; }
+        .nation-chip .pct { color: var(--text-dim); font-weight: 400; font-size: 0.75rem; }
+
+        /* Personality Tags */
+        .tags-section {
+            margin-bottom: 24px;
+            animation: fadeSlideUp 0.5s ease 0.35s both;
+        }
+
+        .tags-section .section-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .tags-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            animation: emojiBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .tag:nth-child(1) { animation-delay: 0.4s; }
+        .tag:nth-child(2) { animation-delay: 0.45s; }
+        .tag:nth-child(3) { animation-delay: 0.5s; }
+        .tag:nth-child(4) { animation-delay: 0.55s; }
+
+        /* Roast */
+        .roast-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 24px;
+            animation: fadeSlideUp 0.5s ease 0.4s both;
+        }
+
+        .roast-section .roast-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .roast-section .roast-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--text);
+            font-style: italic;
+        }
+
+        /* Watermark */
+        .card-watermark {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* ===== ACTION BUTTONS ===== */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            margin-top: 20px;
+            animation: fadeSlideUp 0.5s ease 0.5s both;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            font-weight: 600;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text);
+            background: var(--glass);
+            text-decoration: none;
+            letter-spacing: -0.2px;
+        }
+
+        .action-btn:hover {
+            background: var(--glass-hover);
+            border-color: rgba(255,255,255,0.15);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+
+        .action-btn:active { transform: translateY(0); }
+
+        .action-btn.primary {
+            background: #fff;
+            color: #000;
+            border-color: transparent;
+        }
+
+        .action-btn.primary:hover {
+            background: #e8e8e8;
+            box-shadow: 0 4px 24px rgba(255,255,255,0.15);
+        }
+
+        .action-btn .btn-icon { font-size: 1.1rem; }
+
+        /* Copy toast */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #fff;
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            z-index: 100;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== FRIEND CTA ===== */
+        .friend-cta {
+            margin-top: 32px;
+            text-align: center;
+            animation: fadeSlideUp 0.5s ease 0.55s both;
+        }
+
+        .friend-cta p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .friend-cta .friend-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            font-weight: 600;
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px dashed rgba(255,255,255,0.15);
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .friend-cta .friend-btn:hover {
+            border-color: rgba(255,255,255,0.3);
+            color: var(--text);
+            background: rgba(255,255,255,0.03);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            margin-top: 48px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            animation: fadeSlideUp 0.8s ease 0.3s both;
+        }
+
+        .footer a {
+            color: var(--text-dim);
+            text-decoration: none;
+        }
+
+        .footer a:hover { text-decoration: underline; }
+
+        /* ===== ERROR STATE ===== */
+        .error-msg {
+            display: none;
+            text-align: center;
+            margin-top: 32px;
+            padding: 24px;
+            background: var(--glass);
+            border: 1px solid rgba(255,100,100,0.1);
+            border-radius: var(--radius);
+            animation: fadeSlideUp 0.4s ease both;
+        }
+
+        .error-msg.active { display: block; }
+
+        .error-msg .error-emoji { font-size: 36px; margin-bottom: 8px; }
+
+        .error-msg .error-text {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeSlideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(30px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes emojiBounce {
+            from { opacity: 0; transform: scale(0.3); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake { animation: shake 0.4s ease; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .container { padding: 16px 12px 48px; }
+            .header { padding-top: 32px; }
+            .result-card { padding: 24px 18px; }
+            .stats-grid { gap: 8px; }
+            .stat-item { padding: 12px; }
+            .stat-item .stat-value { font-size: 1.15rem; }
+            .nationalities { flex-direction: column; }
+            .actions-row { flex-direction: column; }
+        }
+
+        /* ===== ACCESSIBLE FOCUS ===== */
+        *:focus-visible {
+            outline: 2px solid rgba(255,255,255,0.4);
+            outline-offset: 2px;
+        }
+
+        /* ===== DOWNLOAD CARD STYLES (for html2canvas) ===== */
+        .result-card.downloading {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            background: #141414 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- HEADER -->
+        <header class="header">
+            <span class="emoji-top">⚖️</span>
+            <h1>Judge Me By My Name</h1>
+            <p>Enter any name. The internet will judge it with stats, roasts, and zero mercy.</p>
+        </header>
+
+        <!-- INPUT -->
+        <section class="input-section">
+            <div class="input-wrapper">
+                <input
+                    type="text"
+                    id="nameInput"
+                    placeholder="Enter a name..."
+                    maxlength="50"
+                    autocomplete="off"
+                    autofocus
+                >
+                <button class="judge-btn" id="judgeBtn" onclick="handleJudge()">Judge Me ⚡</button>
+            </div>
+        </section>
+
+        <!-- LOADING -->
+        <div class="loader" id="loader">
+            <div class="skeleton-card">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+            </div>
+        </div>
+
+        <!-- ERROR -->
+        <div class="error-msg" id="errorMsg">
+            <div class="error-emoji">🫠</div>
+            <div class="error-text" id="errorText">Something broke. Even the APIs are judging you right now.</div>
+        </div>
+
+        <!-- RESULT -->
+        <section class="result-section" id="resultSection">
+            <div class="result-card" id="resultCard">
+                <div class="card-header">
+                    <span class="verdict-emoji" id="verdictEmoji">👀</span>
+                    <div class="name-display" id="nameDisplay">—</div>
+                    <div class="subtitle" id="subtitle">The Verdict Is In</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">Predicted Age</div>
+                        <div class="stat-value" id="ageValue">—</div>
+                        <div class="stat-sub" id="ageSub"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Gender Vibe</div>
+                        <div class="stat-value" id="genderValue">—</div>
+                        <div class="stat-sub" id="genderSub"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Confidence</div>
+                        <div class="stat-value" id="confValue">—</div>
+                        <div class="stat-sub" id="confSub">combined score</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Vibe Check</div>
+                        <div class="stat-value" id="vibeValue">—</div>
+                        <div class="stat-sub" id="vibeSub"></div>
+                    </div>
+                </div>
+
+                <div class="nationalities" id="nationalities">
+                    <!-- filled by JS -->
+                </div>
+
+                <div class="tags-section">
+                    <div class="section-label">Personality Profile</div>
+                    <div class="tags-wrap" id="tagsWrap">
+                        <!-- filled by JS -->
+                    </div>
+                </div>
+
+                <div class="roast-section">
+                    <div class="roast-label">🔥 The Official Judgement</div>
+                    <div class="roast-text" id="roastText">—</div>
+                </div>
+
+                <div class="card-watermark">judgmemyname.app · your name, your fate ⚖️</div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="actions">
+                <div class="actions-row">
+                    <button class="action-btn primary" onclick="handleJudgeAgain()">
+                        <span class="btn-icon">🔄</span> Judge Again
+                    </button>
+                    <button class="action-btn" onclick="downloadCard()">
+                        <span class="btn-icon">📸</span> Save
+                    </button>
+                </div>
+                <div class="actions-row">
+                    <button class="action-btn" onclick="copyResult()">
+                        <span class="btn-icon">📋</span> Copy
+                    </button>
+                    <a class="action-btn" id="shareWhatsApp" href="#" target="_blank" rel="noopener">
+                        <span class="btn-icon">💬</span> WhatsApp
+                    </a>
+                    <a class="action-btn" id="shareTwitter" href="#" target="_blank" rel="noopener">
+                        <span class="btn-icon">𝕏</span> Tweet
+                    </a>
+                </div>
+            </div>
+
+            <!-- FRIEND CTA -->
+            <div class="friend-cta">
+                <p>Think your friend can handle the truth?</p>
+                <button class="friend-btn" onclick="judgeFriend()">👉 Judge My Friend</button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>Made for fun · Not a real personality test · Powered by free APIs</p>
+        </footer>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Copied to clipboard! 🎉</div>
+
+    <script>
+    /* =========================================================
+       Judge Me By My Name — Core Logic
+       ========================================================= */
+
+    // ===== DATA: Judgements =====
+    const JUDGEMENTS = [
+        "Statistically destined to ignore alarms. Every single one.",
+        "This name belongs to someone who opens 12 tabs and uses 3.",
+        "Main character energy detected. Side characters beware.",
+        "The kind of person who says 'we should hang out' and means it 0% of the time.",
+        "Probably has a Notes app full of unhinged thoughts.",
+        "Radiates 'I'll start Monday' energy every single week.",
+        "Has googled 'am I a genius or just weird' at least twice.",
+        "This name screams 'overcommits, underdelivers, still lovable.'",
+        "The person who shows up 15 minutes late but somehow makes it fashionable.",
+        "Vibes suggest a strong relationship with snacks at 2 AM.",
+        "Energetically, this name is a half-charged phone at a party.",
+        "Most likely to befriend a stranger in a bathroom line.",
+        "Has main character energy but is currently in a filler arc.",
+        "The kind of person who rehearses arguments in the shower.",
+        "Statistically more likely to talk to their pet than their therapist.",
+        "This name carries 'sends memes instead of feelings' energy.",
+        "Probably has a Spotify playlist called something unhinged.",
+        "The algorithm says you peaked in a very specific and random moment.",
+        "This name is giving 'trusted with secrets, terrible with directions.'",
+        "Most likely to start a group chat and then mute it immediately.",
+        "Has the energy of someone who owns too many tote bags.",
+        "The universe says this name is 'chronically almost on time.'",
+        "Gives off 'will correct your grammar during an argument' energy.",
+        "This name has strong 'says LOL out loud' potential.",
+        "Predicted to have a complicated relationship with productivity apps.",
+        "Vibes suggest this person treats hobbies like Netflix shows — starts strong, never finishes.",
+        "This name carries 'reply-all by accident' energy.",
+        "Energetically, this is a person who puts the pro in procrastinate.",
+        "Statistically likely to become emotionally attached to a fictional character.",
+        "This name radiates 'I need coffee before I need people' vibes."
+    ];
+
+    // ===== DATA: Personality Tags =====
+    const PERSONALITY_TAGS = [
+        "Main Character ✨", "Late Sleeper 🌙", "Startup Brain 🚀", "Overthinker 🧠",
+        "Snack Hoarder 🍿", "Playlist Curator 🎧", "Tab Collector 🗂️", "Shower Thinker 🚿",
+        "Meme Dealer 📱", "Nap Enthusiast 😴", "Coffee Dependent ☕", "Chaos Coordinator 🌪️",
+        "Reply-All Survivor 📧", "Wi-Fi Seeker 📡", "Vibe Checker ✅", "Emotional Googler 🔍",
+        "Screenshot Hoarder 📸", "Link Saver 🔖", "Ctrl+Z Champion ⌨️", "Serial Hobbyist 🎨",
+        "Walking Playlist 🎵", "Group Chat Ghost 👻", "Notes App Poet 📝", "Parallel Parker ❌",
+        "Friendly Stranger 🤝", "Early Leaver 🚶", "Loud Thinker 💭", "Quiet Storm 🌊",
+        "Spreadsheet Romantic 📊", "Dog Person at Heart 🐕"
+    ];
+
+    // ===== DATA: Vibe Labels =====
+    const VIBES = {
+        youngMale: ["Himbo Rising 🌅", "Chaotic Good 🎲", "NPC Energy 🎮", "Sigma Loading 📈"],
+        youngFemale: ["It Girl Pending 💅", "Slay Certified 💖", "Soft Power 🌸", "CEO of Vibes 👑"],
+        oldMale: ["Distinguished Dad 🎩", "Wise Guy Era 🦉", "Legend Status 🏆", "Vintage King 👔"],
+        oldFemale: ["Icon Behavior 💎", "Timeless Queen 👸", "Power Aura 🔮", "Grande Dame 🌹"],
+        neutral: ["Wildcard 🃏", "Enigma Wrapped ❓", "Mystery Mode 🌀", "Unclassifiable 🌈"]
+    };
+
+    // ===== DATA: Verdict Emojis =====
+    const VERDICT_EMOJIS = ["👀", "💀", "😭", "🫡", "🤭", "🧠", "⚡", "🔥", "✨", "🫠", "👑", "🎯", "💅", "🌚"];
+
+    // ===== DATA: Country Name Map =====
+    const COUNTRY_NAMES = {
+        AF:"Afghanistan",AL:"Albania",DZ:"Algeria",AD:"Andorra",AO:"Angola",AG:"Antigua",AR:"Argentina",
+        AM:"Armenia",AU:"Australia",AT:"Austria",AZ:"Azerbaijan",BS:"Bahamas",BH:"Bahrain",BD:"Bangladesh",
+        BB:"Barbados",BY:"Belarus",BE:"Belgium",BZ:"Belize",BJ:"Benin",BT:"Bhutan",BO:"Bolivia",
+        BA:"Bosnia",BW:"Botswana",BR:"Brazil",BN:"Brunei",BG:"Bulgaria",BF:"Burkina Faso",BI:"Burundi",
+        KH:"Cambodia",CM:"Cameroon",CA:"Canada",CF:"Central Africa",TD:"Chad",CL:"Chile",CN:"China",
+        CO:"Colombia",KM:"Comoros",CG:"Congo",CR:"Costa Rica",HR:"Croatia",CU:"Cuba",CY:"Cyprus",
+        CZ:"Czechia",DK:"Denmark",DJ:"Djibouti",DM:"Dominica",DO:"Dominican Rep.",EC:"Ecuador",EG:"Egypt",
+        SV:"El Salvador",GQ:"Eq. Guinea",ER:"Eritrea",EE:"Estonia",ET:"Ethiopia",FJ:"Fiji",FI:"Finland",
+        FR:"France",GA:"Gabon",GM:"Gambia",GE:"Georgia",DE:"Germany",GH:"Ghana",GR:"Greece",GD:"Grenada",
+        GT:"Guatemala",GN:"Guinea",GW:"Guinea-Bissau",GY:"Guyana",HT:"Haiti",HN:"Honduras",HU:"Hungary",
+        IS:"Iceland",IN:"India",ID:"Indonesia",IR:"Iran",IQ:"Iraq",IE:"Ireland",IL:"Israel",IT:"Italy",
+        JM:"Jamaica",JP:"Japan",JO:"Jordan",KZ:"Kazakhstan",KE:"Kenya",KI:"Kiribati",KP:"North Korea",
+        KR:"South Korea",KW:"Kuwait",KG:"Kyrgyzstan",LA:"Laos",LV:"Latvia",LB:"Lebanon",LS:"Lesotho",
+        LR:"Liberia",LY:"Libya",LI:"Liechtenstein",LT:"Lithuania",LU:"Luxembourg",MG:"Madagascar",
+        MW:"Malawi",MY:"Malaysia",MV:"Maldives",ML:"Mali",MT:"Malta",MH:"Marshall Is.",MR:"Mauritania",
+        MU:"Mauritius",MX:"Mexico",FM:"Micronesia",MD:"Moldova",MC:"Monaco",MN:"Mongolia",ME:"Montenegro",
+        MA:"Morocco",MZ:"Mozambique",MM:"Myanmar",NA:"Namibia",NR:"Nauru",NP:"Nepal",NL:"Netherlands",
+        NZ:"New Zealand",NI:"Nicaragua",NE:"Niger",NG:"Nigeria",NO:"Norway",OM:"Oman",PK:"Pakistan",
+        PW:"Palau",PA:"Panama",PG:"Papua New Guinea",PY:"Paraguay",PE:"Peru",PH:"Philippines",PL:"Poland",
+        PT:"Portugal",QA:"Qatar",RO:"Romania",RU:"Russia",RW:"Rwanda",KN:"St Kitts",LC:"St Lucia",
+        VC:"St Vincent",WS:"Samoa",SM:"San Marino",ST:"São Tomé",SA:"Saudi Arabia",SN:"Senegal",
+        RS:"Serbia",SC:"Seychelles",SL:"Sierra Leone",SG:"Singapore",SK:"Slovakia",SI:"Slovenia",
+        SB:"Solomon Is.",SO:"Somalia",ZA:"South Africa",ES:"Spain",LK:"Sri Lanka",SD:"Sudan",SR:"Suriname",
+        SZ:"Eswatini",SE:"Sweden",CH:"Switzerland",SY:"Syria",TW:"Taiwan",TJ:"Tajikistan",TZ:"Tanzania",
+        TH:"Thailand",TL:"Timor-Leste",TG:"Togo",TO:"Tonga",TT:"Trinidad",TN:"Tunisia",TR:"Turkey",
+        TM:"Turkmenistan",TV:"Tuvalu",UG:"Uganda",UA:"Ukraine",AE:"UAE",GB:"United Kingdom",
+        US:"United States",UY:"Uruguay",UZ:"Uzbekistan",VU:"Vanuatu",VE:"Venezuela",VN:"Vietnam",
+        YE:"Yemen",ZM:"Zambia",ZW:"Zimbabwe",PS:"Palestine",XK:"Kosovo",CI:"Côte d'Ivoire",
+        CD:"DR Congo",SS:"South Sudan",MK:"North Macedonia"
+    };
+
+    // ===== UTILITY: Country code → flag emoji =====
+    function codeToFlag(code) {
+        if (!code) return '🌍';
+        const upper = code.toUpperCase();
+        const cp1 = 0x1F1E6 - 65 + upper.charCodeAt(0);
+        const cp2 = 0x1F1E6 - 65 + upper.charCodeAt(1);
+        return String.fromCodePoint(cp1, cp2);
+    }
+
+    function getCountryName(code) {
+        return COUNTRY_NAMES[code?.toUpperCase()] || code?.toUpperCase() || 'Unknown';
+    }
+
+    // ===== UTILITY: Random picks =====
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function pickN(arr, n) {
+        const shuffled = [...arr].sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, n);
+    }
+
+    // ===== UTILITY: Hash-based seeded random for consistency =====
+    function hashName(name) {
+        let h = 0;
+        for (let i = 0; i < name.length; i++) {
+            h = ((h << 5) - h + name.charCodeAt(i)) | 0;
+        }
+        return Math.abs(h);
+    }
+
+    function seededPick(arr, seed) { return arr[seed % arr.length]; }
+    function seededPickN(arr, n, seed) {
+        const indices = [];
+        let s = seed;
+        while (indices.length < n && indices.length < arr.length) {
+            const idx = s % arr.length;
+            if (!indices.includes(idx)) indices.push(idx);
+            s = (s * 31 + 7) | 0;
+            s = Math.abs(s);
+        }
+        return indices.map(i => arr[i]);
+    }
+
+    // ===== CACHE =====
+    function getCached(name) {
+        try {
+            const raw = localStorage.getItem('jmbmn_' + name.toLowerCase().trim());
+            if (!raw) return null;
+            const data = JSON.parse(raw);
+            if (Date.now() - data._ts > 86400000) { // 24h expiry
+                localStorage.removeItem('jmbmn_' + name.toLowerCase().trim());
+                return null;
+            }
+            return data;
+        } catch { return null; }
+    }
+
+    function setCache(name, data) {
+        try {
+            data._ts = Date.now();
+            localStorage.setItem('jmbmn_' + name.toLowerCase().trim(), JSON.stringify(data));
+        } catch {}
+    }
+
+    // ===== GLOBAL STATE =====
+    let currentResult = null;
+
+    // ===== CORE: Fetch & Judge =====
+    async function handleJudge() {
+        const input = document.getElementById('nameInput');
+        const name = input.value.trim();
+
+        if (!name) {
+            input.classList.add('shake');
+            setTimeout(() => input.classList.remove('shake'), 400);
+            return;
+        }
+
+        // Use first name only for API (handles "John Smith" → "John")
+        const firstName = name.split(/\s+/)[0];
+
+        // UI: show loading
+        const btn = document.getElementById('judgeBtn');
+        btn.disabled = true;
+        btn.textContent = 'Judging...';
+        document.getElementById('resultSection').classList.remove('active');
+        document.getElementById('errorMsg').classList.remove('active');
+        document.getElementById('loader').classList.add('active');
+
+        // Check cache
+        const cached = getCached(firstName);
+        if (cached) {
+            renderResult(name, firstName, cached);
+            return;
+        }
+
+        try {
+            const [ageRes, genderRes, nationRes] = await Promise.all([
+                fetch(`https://api.agify.io?name=${encodeURIComponent(firstName)}`).then(r => r.json()),
+                fetch(`https://api.genderize.io?name=${encodeURIComponent(firstName)}`).then(r => r.json()),
+                fetch(`https://api.nationalize.io?name=${encodeURIComponent(firstName)}`).then(r => r.json())
+            ]);
+
+            const data = { age: ageRes, gender: genderRes, nation: nationRes };
+            setCache(firstName, data);
+            renderResult(name, firstName, data);
+
+        } catch (err) {
+            console.error(err);
+            document.getElementById('loader').classList.remove('active');
+            const errorMsg = document.getElementById('errorMsg');
+            const errorTexts = [
+                "Something broke. Even the APIs are judging you right now.",
+                "The internet said no. Try again — maybe it's your Wi-Fi's vibe.",
+                "Error 🫠 The servers couldn't handle your name's energy.",
+                "API machine broke. Your name was too powerful."
+            ];
+            document.getElementById('errorText').textContent = pick(errorTexts);
+            errorMsg.classList.add('active');
+            btn.disabled = false;
+            btn.textContent = 'Judge Me ⚡';
+        }
+    }
+
+    // ===== RENDER =====
+    function renderResult(fullName, firstName, data) {
+        const { age: ageData, gender: genderData, nation: nationData } = data;
+        const seed = hashName(firstName.toLowerCase());
+
+        // Hide loader
+        document.getElementById('loader').classList.remove('active');
+        document.getElementById('judgeBtn').disabled = false;
+        document.getElementById('judgeBtn').textContent = 'Judge Me ⚡';
+
+        // --- Process Age ---
+        const age = ageData?.age;
+        const ageCount = ageData?.count || 0;
+        const ageDisplay = age ? `${age}` : '??';
+        const ageSuffix = age ? (age < 30 ? 'young soul' : age < 50 ? 'prime years' : 'vintage era') : 'mystery age';
+
+        // --- Process Gender ---
+        const gender = genderData?.gender;
+        const genderProb = genderData?.probability ? Math.round(genderData.probability * 100) : 0;
+        let genderDisplay = 'Unknown';
+        let genderEmoji = '🤷';
+        if (gender === 'male') { genderDisplay = 'Male'; genderEmoji = '♂️'; }
+        else if (gender === 'female') { genderDisplay = 'Female'; genderEmoji = '♀️'; }
+
+        // --- Process Nationality ---
+        const countries = nationData?.country || [];
+        const topCountries = countries.slice(0, 2);
+
+        // --- Confidence Score ---
+        let confidence = 0;
+        let confParts = 0;
+        if (genderProb > 0) { confidence += genderProb; confParts++; }
+        if (topCountries.length > 0) { confidence += Math.round(topCountries[0].probability * 100); confParts++; }
+        if (age) { confidence += Math.min(100, Math.round((ageCount / 1000) * 100)); confParts++; }
+        const avgConf = confParts > 0 ? Math.round(confidence / confParts) : 0;
+        const confDisplay = avgConf > 0 ? `${avgConf}%` : '??';
+
+        // --- Vibe ---
+        let vibeCategory = 'neutral';
+        if (age && gender === 'male' && age < 35) vibeCategory = 'youngMale';
+        else if (age && gender === 'female' && age < 35) vibeCategory = 'youngFemale';
+        else if (age && gender === 'male' && age >= 35) vibeCategory = 'oldMale';
+        else if (age && gender === 'female' && age >= 35) vibeCategory = 'oldFemale';
+        const vibeLabel = seededPick(VIBES[vibeCategory], seed);
+
+        // --- Verdict Emoji ---
+        const emoji = seededPick(VERDICT_EMOJIS, seed);
+
+        // --- Tags ---
+        const tags = seededPickN(PERSONALITY_TAGS, 4, seed);
+
+        // --- Roast ---
+        const roast = seededPick(JUDGEMENTS, seed + 3);
+
+        // --- Fill DOM ---
+        const displayName = fullName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+
+        document.getElementById('verdictEmoji').textContent = emoji;
+        document.getElementById('nameDisplay').textContent = displayName;
+        document.getElementById('subtitle').textContent = `The Verdict Is In`;
+
+        document.getElementById('ageValue').textContent = ageDisplay;
+        document.getElementById('ageSub').textContent = ageSuffix;
+
+        document.getElementById('genderValue').textContent = `${genderEmoji} ${genderDisplay}`;
+        document.getElementById('genderSub').textContent = genderProb > 0 ? `${genderProb}% confidence` : 'who knows';
+
+        document.getElementById('confValue').textContent = confDisplay;
+        document.getElementById('confSub').textContent = 'combined score';
+
+        document.getElementById('vibeValue').textContent = vibeLabel.split(' ')[0];
+        document.getElementById('vibeSub').textContent = vibeLabel;
+
+        // Nationalities
+        const natContainer = document.getElementById('nationalities');
+        natContainer.innerHTML = '';
+        if (topCountries.length > 0) {
+            topCountries.forEach(c => {
+                const chip = document.createElement('div');
+                chip.className = 'nation-chip';
+                const pct = Math.round(c.probability * 100);
+                chip.innerHTML = `<span class="flag">${codeToFlag(c.country_id)}</span>
+                    <span>${getCountryName(c.country_id)}</span>
+                    <span class="pct">${pct}%</span>`;
+                natContainer.appendChild(chip);
+            });
+        } else {
+            natContainer.innerHTML = `<div class="nation-chip"><span class="flag">🌍</span><span>Citizen of Nowhere</span><span class="pct">100%</span></div>`;
+        }
+
+        // Tags
+        const tagsWrap = document.getElementById('tagsWrap');
+        tagsWrap.innerHTML = '';
+        tags.forEach(t => {
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = t;
+            tagsWrap.appendChild(tag);
+        });
+
+        // Roast
+        document.getElementById('roastText').textContent = `"${roast}"`;
+
+        // Store for sharing
+        const topFlag = topCountries.length > 0 ? codeToFlag(topCountries[0].country_id) : '🌍';
+        const topCountry = topCountries.length > 0 ? getCountryName(topCountries[0].country_id) : 'Unknown';
+        currentResult = {
+            name: displayName,
+            age: ageDisplay,
+            gender: genderDisplay,
+            genderEmoji,
+            country: topCountry,
+            flag: topFlag,
+            vibe: vibeLabel,
+            roast,
+            emoji,
+            tags
+        };
+
+        // Share links
+        const shareText = `⚖️ I got judged by my name!\n\n` +
+            `Name: ${displayName} ${emoji}\n` +
+            `Age: ${ageDisplay} · Gender: ${genderEmoji} ${genderDisplay}\n` +
+            `Origin: ${topFlag} ${topCountry}\n` +
+            `Vibe: ${vibeLabel}\n\n` +
+            `"${roast}"\n\n` +
+            `Try yours 👉 ${window.location.href}`;
+
+        document.getElementById('shareWhatsApp').href =
+            `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        document.getElementById('shareTwitter').href =
+            `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+
+        // Show result
+        document.getElementById('resultSection').classList.add('active');
+
+        // Scroll to result
+        setTimeout(() => {
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    // ===== ACTIONS =====
+    function handleJudgeAgain() {
+        const input = document.getElementById('nameInput');
+        input.value = '';
+        input.focus();
+        document.getElementById('resultSection').classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function judgeFriend() {
+        const input = document.getElementById('nameInput');
+        input.value = '';
+        input.focus();
+        input.placeholder = "Enter your friend's name...";
+        document.getElementById('resultSection').classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyResult() {
+        if (!currentResult) return;
+        const text = `⚖️ Judge Me By My Name\n\n` +
+            `Name: ${currentResult.name} ${currentResult.emoji}\n` +
+            `Predicted Age: ${currentResult.age}\n` +
+            `Gender: ${currentResult.genderEmoji} ${currentResult.gender}\n` +
+            `Origin: ${currentResult.flag} ${currentResult.country}\n` +
+            `Vibe: ${currentResult.vibe}\n\n` +
+            `"${currentResult.roast}"\n\n` +
+            `Try yours → ${window.location.href}`;
+
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('Copied to clipboard! 🎉');
+        }).catch(() => {
+            showToast('Couldn\'t copy — try again!');
+        });
+    }
+
+    async function downloadCard() {
+        if (typeof html2canvas === 'undefined') {
+            showToast('Download not available yet — try again!');
+            return;
+        }
+        const card = document.getElementById('resultCard');
+        card.classList.add('downloading');
+        try {
+            const canvas = await html2canvas(card, {
+                backgroundColor: '#141414',
+                scale: 2,
+                useCORS: true,
+                logging: false
+            });
+            card.classList.remove('downloading');
+            const link = document.createElement('a');
+            link.download = `judge-${currentResult?.name?.toLowerCase().replace(/\s+/g, '-') || 'result'}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Image saved! 📸');
+        } catch (e) {
+            card.classList.remove('downloading');
+            showToast('Oops, download failed 🫠');
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ===== EVENT LISTENERS =====
+    document.getElementById('nameInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') handleJudge();
+    });
+
+    // Button ripple effect
+    document.getElementById('judgeBtn').addEventListener('click', function(e) {
+        const btn = this;
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        const rect = btn.getBoundingClientRect();
+        ripple.style.left = (e.clientX - rect.left) + 'px';
+        ripple.style.top = (e.clientY - rect.top) + 'px';
+        ripple.style.width = ripple.style.height = Math.max(rect.width, rect.height) + 'px';
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+    });
+    </script>
+</body>
+</html>
